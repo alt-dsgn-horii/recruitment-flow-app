@@ -1,0 +1,517 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Recruitment Management System - OData Model Definition",
+    "description": "OData v4対応の採用管理システムデータモデル定義。AIエージェントがデータ構造を理解し、ODataクエリを生成するための機械可読形式。",
+    "version": "1.0.0",
+    "odataVersion": "4.0",
+    "namespace": "RecruitmentService",
+    "serviceRoot": "http://localhost:3001/odata",
+    "metadataUrl": "http://localhost:3001/odata/$metadata",
+    "enums": {
+        "JobStatus": {
+            "description": "求人ステータス",
+            "members": {
+                "active": "募集中",
+                "closed": "募集終了",
+                "draft": "下書き"
+            }
+        },
+        "EmploymentType": {
+            "description": "雇用形態",
+            "members": {
+                "full_time": "正社員",
+                "contract": "契約社員",
+                "part_time": "パート・アルバイト",
+                "freelance": "業務委託",
+                "intern": "インターン"
+            }
+        },
+        "StageId": {
+            "description": "選考ステージID",
+            "members": {
+                "screening": "書類選考",
+                "first_interview": "一次面接",
+                "second_interview": "二次面接",
+                "final_interview": "最終面接",
+                "offer": "内定",
+                "rejected": "不採用"
+            }
+        }
+    },
+    "complexTypes": {
+        "TimelineEvent": {
+            "description": "タイムラインイベント（応募者の選考プロセスにおける各イベント）",
+            "properties": {
+                "date": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "イベント発生日時"
+                },
+                "event": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "イベント内容"
+                },
+                "stage": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "イベント発生時の選考ステージ"
+                }
+            }
+        },
+        "Address": {
+            "description": "住所情報",
+            "properties": {
+                "postalCode": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "郵便番号"
+                },
+                "prefecture": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "都道府県"
+                },
+                "city": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "市区町村"
+                },
+                "addressLine": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "番地・建物名"
+                }
+            }
+        },
+        "ContactInfo": {
+            "description": "連絡先情報",
+            "properties": {
+                "email": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "メールアドレス"
+                },
+                "phone": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "電話番号"
+                },
+                "linkedIn": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "LinkedIn URL"
+                },
+                "github": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "GitHub URL"
+                }
+            }
+        }
+    },
+    "entityTypes": {
+        "Stage": {
+            "description": "選考ステージ",
+            "key": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "ステージID（主キー）"
+                },
+                "label": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "ステージ表示名"
+                },
+                "color": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "ステージカラー（HEX形式）",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "order": {
+                    "type": "Edm.Int32",
+                    "nullable": true,
+                    "description": "表示順序"
+                },
+                "description": {
+                    "type": "Edm.String",
+                    "nullable": true,
+                    "description": "説明"
+                }
+            },
+            "navigationProperties": {}
+        },
+        "Job": {
+            "description": "求人情報",
+            "key": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "求人ID（主キー）"
+                },
+                "title": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "求人タイトル"
+                },
+                "department": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "部署名"
+                },
+                "employmentType": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "雇用形態",
+                    "enum": "EmploymentType"
+                },
+                "location": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "勤務地"
+                },
+                "salary": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "給与レンジ"
+                },
+                "description": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "求人詳細"
+                },
+                "requirements": {
+                    "type": "Collection(Edm.String)",
+                    "nullable": false,
+                    "description": "必須要件"
+                },
+                "status": {
+                    "type": "RecruitmentService.JobStatus",
+                    "nullable": false,
+                    "description": "求人ステータス",
+                    "enum": "JobStatus"
+                },
+                "applicantCount": {
+                    "type": "Edm.Int32",
+                    "nullable": false,
+                    "description": "応募者数"
+                },
+                "createdAt": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "作成日時"
+                },
+                "updatedAt": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "更新日時"
+                }
+            },
+            "navigationProperties": {
+                "applicants": {
+                    "type": "Collection(RecruitmentService.Applicant)",
+                    "description": "この求人への応募者リスト",
+                    "partner": "job"
+                }
+            }
+        },
+        "Applicant": {
+            "description": "応募者",
+            "key": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "応募者ID（主キー）"
+                },
+                "name": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "氏名"
+                },
+                "email": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "メールアドレス",
+                    "format": "email"
+                },
+                "phone": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "電話番号"
+                },
+                "jobId": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "求人ID（外部キー）"
+                },
+                "jobTitle": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "求人タイトル"
+                },
+                "stage": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "現在の選考ステージ",
+                    "enum": "StageId"
+                },
+                "appliedAt": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "応募日時"
+                },
+                "updatedAt": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "更新日時"
+                },
+                "resumeUrl": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "履歴書URL"
+                },
+                "avatar": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "アバター画像URL"
+                },
+                "experience": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "経験年数"
+                },
+                "currentCompany": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "現在の勤務先"
+                },
+                "education": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "学歴"
+                },
+                "skills": {
+                    "type": "Collection(Edm.String)",
+                    "nullable": false,
+                    "description": "スキルリスト"
+                },
+                "rating": {
+                    "type": "Edm.Double",
+                    "nullable": false,
+                    "description": "評価スコア（0-5）",
+                    "minimum": 0,
+                    "maximum": 5
+                },
+                "notes": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "備考"
+                },
+                "timeline": {
+                    "type": "Collection(RecruitmentService.TimelineEvent)",
+                    "nullable": false,
+                    "description": "タイムライン"
+                }
+            },
+            "navigationProperties": {
+                "job": {
+                    "type": "RecruitmentService.Job",
+                    "description": "応募した求人",
+                    "partner": "applicants",
+                    "referentialConstraint": {
+                        "property": "jobId",
+                        "referencedProperty": "id"
+                    }
+                },
+                "evaluations": {
+                    "type": "Collection(RecruitmentService.Evaluation)",
+                    "description": "評価リスト",
+                    "partner": "applicant"
+                },
+                "stageInfo": {
+                    "type": "RecruitmentService.Stage",
+                    "description": "ステージ情報"
+                }
+            }
+        },
+        "Evaluation": {
+            "description": "評価",
+            "key": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "評価ID（主キー）"
+                },
+                "applicantId": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "応募者ID（外部キー）"
+                },
+                "evaluatorName": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "評価者名"
+                },
+                "rating": {
+                    "type": "Edm.Double",
+                    "nullable": false,
+                    "description": "評価スコア（1-5）",
+                    "minimum": 1,
+                    "maximum": 5
+                },
+                "comment": {
+                    "type": "Edm.String",
+                    "nullable": false,
+                    "description": "コメント"
+                },
+                "createdAt": {
+                    "type": "Edm.DateTimeOffset",
+                    "nullable": false,
+                    "description": "評価日時"
+                }
+            },
+            "navigationProperties": {
+                "applicant": {
+                    "type": "RecruitmentService.Applicant",
+                    "description": "評価対象の応募者",
+                    "partner": "evaluations",
+                    "referentialConstraint": {
+                        "property": "applicantId",
+                        "referencedProperty": "id"
+                    }
+                }
+            }
+        }
+    },
+    "entitySets": {
+        "Jobs": {
+            "entityType": "RecruitmentService.Job",
+            "description": "求人情報のコレクション",
+            "navigationPropertyBindings": {
+                "applicants": "Applicants"
+            }
+        },
+        "Applicants": {
+            "entityType": "RecruitmentService.Applicant",
+            "description": "応募者のコレクション",
+            "navigationPropertyBindings": {
+                "job": "Jobs",
+                "evaluations": "Evaluations",
+                "stageInfo": "Stages"
+            }
+        },
+        "Evaluations": {
+            "entityType": "RecruitmentService.Evaluation",
+            "description": "評価のコレクション",
+            "navigationPropertyBindings": {
+                "applicant": "Applicants"
+            }
+        },
+        "Stages": {
+            "entityType": "RecruitmentService.Stage",
+            "description": "選考ステージのコレクション",
+            "navigationPropertyBindings": {}
+        }
+    },
+    "queryExamples": {
+        "description": "ODataクエリの使用例",
+        "examples": [
+            {
+                "description": "すべての求人を取得",
+                "query": "GET /odata/Jobs"
+            },
+            {
+                "description": "アクティブな求人のみを取得",
+                "query": "GET /odata/Jobs?$filter=status eq 'active'"
+            },
+            {
+                "description": "最新の求人を5件取得",
+                "query": "GET /odata/Jobs?$orderby=createdAt desc&$top=5"
+            },
+            {
+                "description": "応募者を求人情報と共に取得",
+                "query": "GET /odata/Applicants?$expand=job"
+            },
+            {
+                "description": "特定の応募者を評価情報と共に取得",
+                "query": "GET /odata/Applicants('app1')?$expand=evaluations,stageInfo"
+            },
+            {
+                "description": "最終面接段階の応募者を取得",
+                "query": "GET /odata/Applicants?$filter=stage eq 'final_interview'"
+            },
+            {
+                "description": "評価スコアが4.0以上の応募者を取得",
+                "query": "GET /odata/Applicants?$filter=rating ge 4.0"
+            },
+            {
+                "description": "特定の求人の応募者数をカウント",
+                "query": "GET /odata/Applicants?$filter=jobId eq 'job1'&$count=true"
+            },
+            {
+                "description": "応募者の名前とメールのみを取得",
+                "query": "GET /odata/Applicants?$select=name,email"
+            },
+            {
+                "description": "開発部の求人を応募者数でソート",
+                "query": "GET /odata/Jobs?$filter=department eq '開発部'&$orderby=applicantCount desc"
+            }
+        ]
+    },
+    "aiAgentInstructions": {
+        "description": "AIエージェント向けの使用ガイド",
+        "usage": [
+            "このファイルは採用管理システムのODataモデル定義です",
+            "entitySetsセクションで利用可能なエンドポイントを確認できます",
+            "各エンティティのpropertiesでフィールド情報を確認できます",
+            "navigationPropertiesでエンティティ間のリレーションを確認できます",
+            "queryExamplesで一般的なクエリパターンを参照できます"
+        ],
+        "queryGeneration": {
+            "filterOperators": {
+                "eq": "等しい",
+                "ne": "等しくない",
+                "gt": "より大きい",
+                "ge": "以上",
+                "lt": "より小さい",
+                "le": "以下",
+                "and": "論理AND",
+                "or": "論理OR",
+                "not": "論理NOT"
+            },
+            "systemQueryOptions": {
+                "$filter": "結果をフィルタリング",
+                "$select": "特定のプロパティのみを選択",
+                "$expand": "関連エンティティを展開",
+                "$orderby": "結果をソート",
+                "$top": "最初のN件を取得",
+                "$skip": "最初のN件をスキップ",
+                "$count": "結果の総数を含める",
+                "$search": "全文検索"
+            }
+        },
+        "commonPatterns": {
+            "getAll": "GET /odata/{EntitySet}",
+            "getById": "GET /odata/{EntitySet}('{id}')",
+            "getWithExpand": "GET /odata/{EntitySet}?$expand={navigationProperty}",
+            "getWithFilter": "GET /odata/{EntitySet}?$filter={condition}",
+            "create": "POST /odata/{EntitySet}",
+            "update": "PATCH /odata/{EntitySet}('{id}')",
+            "delete": "DELETE /odata/{EntitySet}('{id}')"
+        }
+    }
+}
